@@ -61,6 +61,9 @@
   .sv-slot:hover{border-color:#c0c0c0}\
   .sv-back{background:transparent;border:none;color:#9a9a9f;cursor:pointer;font-family:Cairo;font-size:.9rem;margin-bottom:10px}.sv-back:hover{color:#fff}\
   .sv-empty{color:#9a9a9f;text-align:center;padding:24px}\
+  .sv-daywrap{position:relative}\
+  .sv-daywrap.sv-blurred .sv-grid{filter:blur(4px);opacity:.4;pointer-events:none;user-select:none;transition:filter .3s,opacity .3s}\
+  .sv-nodays{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px;color:#fff;font-family:Cairo,sans-serif;font-weight:600;font-size:1rem}\
   /* contact form (rebuilt to match reference) */\
   .sv-cf{direction:rtl;text-align:right;font-family:Cairo,sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;padding:6px 2px;max-width:940px;margin-inline:auto;width:100%;box-sizing:border-box}\
   .sv-cf>.sv-cf-row,.sv-cf>.sv-opener,.sv-cf>.sv-formerr,.sv-cf>.sv-cf-submit{grid-column:1/-1}\
@@ -115,10 +118,15 @@
     var first=new Date(st.year,st.month,1).getDay(), dim=new Date(st.year,st.month+1,0).getDate();
     for(var i=0;i<first;i++) grid.appendChild(el('div'));
     var avail=availDaysFor(st.month,st.year), todayMid=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate()).getTime();
+    var hasBookable=false;
     for(var day=1;day<=dim;day++){ (function(day){ var b=el('button','sv-day',String(day));
-      if(new Date(st.year,st.month,day).getTime()<todayMid||avail.indexOf(day)<0||!loaded) b.disabled=true; else b.onclick=function(){ pickDay(day); };
+      if(new Date(st.year,st.month,day).getTime()<todayMid||avail.indexOf(day)<0||!loaded){ b.disabled=true; } else { hasBookable=true; b.onclick=function(){ pickDay(day); }; }
       grid.appendChild(b); })(day); }
-    body.appendChild(grid);
+    // No bookable day this month → blur the grid and center a message over it.
+    var noDays=loaded&&!hasBookable;
+    var wrap=el('div','sv-daywrap'+(noDays?' sv-blurred':'')); wrap.appendChild(grid);
+    if(noDays) wrap.appendChild(el('div','sv-nodays','لا توجد أيام متاحة في هذا الشهر.'));
+    body.appendChild(wrap);
     if(!loaded) body.appendChild(el('div','sv-empty','جارٍ تحميل المواعيد…'));
   }
   function pickDay(day){
